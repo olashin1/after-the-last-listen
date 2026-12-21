@@ -2,7 +2,7 @@
 
 Status of each phase in `docs/prd.md` §12. Updated at the end of every task (see CLAUDE.md).
 
-Last updated: 2026-11-22
+Last updated: 2026-12-21
 
 ## Phase 1: Foundation + search spike (done)
 
@@ -59,7 +59,7 @@ Done when: one action saves both the collection record and the diary date; the S
 - [x] Checked in the browser 2026-11-21 (test@gmail.com): empty state, search and log with rating, review and star, a double-click saving one listen, re-log from the album page (two diary rows, one album), private albums hidden when signed out
 - [x] Tests: pgTAP `030`–`035` including cross-user checks; Vitest for rating and date helpers. Verified from a clean `pnpm db:reset` + `pnpm check` on 2026-11-21 (23 SQL test files, all passing)
 
-## Phase 4: Diary (not started)
+## Phase 4: Diary (in progress)
 
 Done when: a repeat album appears several times in the diary but once in the collection.
 
@@ -71,16 +71,44 @@ Done when: a repeat album appears several times in the diary but once in the col
 - [ ] Edit and delete listens
 - [x] Remove an album (with a confirmation that counts the listens; 2026-11-22, branch `feat/listen-list`)
 
-## Before launch (carried from earlier phases)
+## Deployment readiness (checklist from 2026-12-21)
 
-- [ ] Turn on the weekly sync: set `CATALOG_DATABASE_URL` (session pooler) once the hosted project exists, then run it once by hand from the Actions tab
-- [ ] Phase 5: move favorites from a merged album to its survivor in `apply_album_redirect()` (`user_albums` move in Phase 3; see `docs/decisions.md`)
-- [ ] MusicBrainz and Cover Art Archive attribution site-wide, and confirm the Cover Art Archive terms (see `docs/decisions.md`)
-- [ ] MusicBrainz adapter: shared rate limit across server instances before deploying (see `docs/decisions.md`, 2026-11-21; try a Postgres-based limiter before Redis, see "No Redis for now")
-- [ ] Avatar cleanup job for orphaned files; switch avatars to `next/image` with `remotePatterns` (see `docs/decisions.md`, 2026-11-20)
-- [ ] Hosted Supabase: email confirmation on, minimum password length 8, the `supabase/templates/` email templates, site URL and redirect URLs (see `docs/decisions.md`)
+Everything that must be true before the first public deploy. The order is the suggested one: quick fixes, the two builds, hosting, then a final pass. Phase 4 and 5 features are tracked in their own sections; whether any of them can wait until after the first deploy is still open (see `docs/decisions.md`).
 
-## Phase 5: Polish & launch (not started)
+### 1. Quick fixes
+
+- [x] `import "server-only"` in the server-only modules (`lib/supabase/admin.ts`, `lib/musicbrainz.ts`, `lib/search.ts`, `lib/album.ts`, `lib/debug.ts`), so importing one from a Client Component fails the build (2026-12-21)
+- [x] 404 page (`app/not-found.tsx`) and error pages (`app/error.tsx`, `app/global-error.tsx`) (2026-12-21)
+- [x] Site-wide footer crediting MusicBrainz and the Cover Art Archive (`components/site-footer.tsx`; album pages keep their own per-album links) (2026-12-21)
+- [x] CI: `.github/workflows/ci.yml` runs typecheck, lint, Vitest, a production build, the pgTAP tests and a generated-types check on every pull request and push to `main` (2026-12-21)
+- [x] Next config: `experimental.agentFeedback` only affects `next dev` and `partialPrefetching` is a documented, stable option, so both stay (2026-12-21)
+
+### 2. Must build before launch
+
+- [ ] MusicBrainz adapter: shared rate limit across server instances (Postgres-based limiter first; see `docs/decisions.md`, "No Redis for now"). Can wait only if the web app runs as a single long-lived server
+- [ ] Merges: move `user_albums` and `listen_list` rows from a merged album to its survivor in `apply_album_redirect()`, and favorites once they exist (Phase 3 and 5 items)
+- [ ] Confirm the Cover Art Archive terms and attribution wording (see `docs/decisions.md`)
+- [ ] Privacy policy page (emails, reviews and avatars are stored); terms of use recommended
+- [ ] Profile and album pages show the 404 page when the database query fails (a failed lookup is treated as "not found"); they should show the error page instead
+
+### 3. Hosting setup
+
+- [ ] Choose the web host (Vercel needs the shared rate limit first; a single server on Fly.io or Railway doesn't)
+- [ ] Hosted Supabase project on a paid plan (the catalog's albums table alone is 1.3 GB); apply the migrations with `pnpm supabase db push`
+- [ ] Fill the hosted catalog and turn on the weekly sync: set `CATALOG_DATABASE_URL` (session pooler) and run the Catalog sync workflow once by hand from the Actions tab
+- [ ] Hosted Supabase Auth: email confirmation on, minimum password length 8, the `supabase/templates/` email templates, site URL and redirect URLs (see `docs/decisions.md`)
+- [ ] Custom SMTP for auth emails (check Supabase's current limits on its built-in sender)
+- [ ] Web host environment variables: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` (server-only), `DEBUG_TOOLS=false`
+- [ ] Domain and HTTPS
+
+### 4. Should do before launch
+
+- [ ] Responsive design pass on every page (Phase 5's done-when includes mobile web)
+- [ ] Switch avatars and covers to `next/image` with `remotePatterns` for the hosted Supabase and the Cover Art Archive; avatar cleanup job for orphaned files (see `docs/decisions.md`, 2026-11-20)
+- [ ] Page metadata: a real description, social preview image, `robots.txt` and sitemap
+- [ ] Validation and QA with two accounts (one public, one private)
+
+## Phase 5: Polish & launch (in progress)
 
 Done when: core workflows work on desktop and mobile web for multiple accounts; private profiles are hidden.
 

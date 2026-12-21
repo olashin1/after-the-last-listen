@@ -1,0 +1,69 @@
+# Checks every pull request and every push to main: the same as `pnpm check` (typecheck, lint,
+# Vitest, pgTAP), plus a production build and a check that packages/types matches the migrations.
+# The database is the local Supabase stack, built from the migrations alone (like `pnpm db:reset`),
+# so the SQL tests run against an empty catalog.
+
+name: CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Unit tests
+        run: pnpm test
+
+      # Placeholder Supabase settings: the build needs them to exist, not to work.
+      - name: Build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: pnpm build
+
+      # Only the services the SQL tests and type generation need (Postgres, Auth and Storage set up
+      # their schemas). Starting applies every migration and supabase/seed.sql.
+      - name: Start Supabase
+        run: pnpm supabase start -x realtime,imgproxy,kong,mailpit,postgrest,studio,edge-runtime,logflare,vector,supavisor
+
+      - name: SQL tests
+        run: pnpm db:test
+
+      - name: Generated types match the migrations
+        run: |
+          pnpm db:types
+          git diff --exit-code packages/types/database.ts || {
+            echo "::error::packages/types/database.ts is out of date. Run pnpm db:types and commit it."
+            exit 1
+          }

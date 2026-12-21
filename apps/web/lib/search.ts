@@ -4,6 +4,8 @@
 // rate-limited MusicBrainz search and adds what it finds to the catalog, so the next search is local.
 // Validation and the writes themselves are in Postgres (add_live_albums, live_search_due).
 
+import "server-only";
+
 import { MusicBrainzBusy, mapReleaseGroupSearch, releaseGroupSearchQuery } from "@atll/musicbrainz";
 import type { Database } from "@atll/types";
 import { musicbrainz } from "@/lib/musicbrainz";

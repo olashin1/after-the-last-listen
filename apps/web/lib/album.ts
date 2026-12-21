@@ -4,6 +4,8 @@
 // The page loads the album and its tracklist separately, so a slow or failing MusicBrainz only
 // delays the tracklist section, never the rest of the page.
 
+import "server-only";
+
 import type { Database } from "@atll/types";
 import { musicbrainz } from "@/lib/musicbrainz";
 import { createAdminClient } from "@/lib/supabase/admin";

@@ -2,6 +2,20 @@
 
 Open and settled decisions that aren't in `docs/prd.md`. Newest first.
 
+## 2026-12-21: Deployment readiness
+
+- **Checklist:** `docs/progress.md`, "Deployment readiness", replaces the old "Before launch" list.
+- **Quick fixes done:**
+  - `import "server-only"` marks the modules that must never reach the browser. Next handles the import itself, so no new dependency.
+  - The site footer credits MusicBrainz and the Cover Art Archive on every page. Album pages keep their per-album links.
+  - 404 and error pages. Server errors show only Next's error reference (digest), never the message.
+  - CI (`.github/workflows/ci.yml`): the `pnpm check` steps plus a production build and a check that `packages/types` matches the migrations. The build uses placeholder Supabase settings; the SQL tests run on the local Supabase stack, without the services they don't need.
+- **Next config kept as is:** `experimental.agentFeedback` only affects `next dev` (never builds or CI), and `partialPrefetching` is a documented option the pages rely on.
+- **Found:** profile and album pages show the 404 page when their database query fails, because a failed lookup reads as "no such user/album". Listed as a must-fix.
+- **Open:**
+  - Which web host. Vercel (serverless) needs the shared MusicBrainz rate limit first; a single long-lived server (Fly.io, Railway) can start without it.
+  - Whether the remaining Phase 4 and 5 features ship before the first deploy or after it.
+
 ## 2026-11-22: Removing albums, and the Listen List (decided with the user)
 
 - **Remove an album** (PRD §5, Phase 4):
