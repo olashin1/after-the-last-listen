@@ -15,7 +15,7 @@ Letterboxd-style album diary. The full spec is in `docs/prd.md`. Read the releva
 - `packages/musicbrainz`: the shared rate-limited MusicBrainz API adapter and response mappers, used by the web app and the worker. Same TypeScript rules as the worker (`.ts` imports, erasable syntax only).
 - `packages/types`: TypeScript types generated from the database schema (`public` and `catalog`)
 - `supabase/`: migrations, seed data (`seed.sql`: local test accounts), SQL tests
-- `docs/`: PRD, decisions, progress, testing guide (`testing.md`), search spike notes (`search-spike.md`)
+- `docs/`: PRD, decisions, progress, testing guide (`testing.md`), search spike notes (`search-spike.md`), security checklist (`security.md`)
 - `.cache/` (gitignored): downloaded MusicBrainz dumps and catalog snapshots
 
 ## Architecture rules (do not break these)

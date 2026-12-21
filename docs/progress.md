@@ -90,6 +90,9 @@ Everything that must be true before the first public deploy. The order is the su
 - [ ] Confirm the Cover Art Archive terms and attribution wording (see `docs/decisions.md`)
 - [ ] Privacy policy page (emails, reviews and avatars are stored); terms of use recommended
 - [ ] Profile and album pages show the 404 page when the database query fails (a failed lookup is treated as "not found"); they should show the error page instead
+- [ ] Security headers, including a Content Security Policy (`docs/security.md` §6)
+- [ ] Rate limit the live MusicBrainz search per IP and user (`docs/security.md` §7)
+- [ ] Account deletion (`docs/security.md` §10)
 
 ### 3. Hosting setup
 
@@ -107,6 +110,7 @@ Everything that must be true before the first public deploy. The order is the su
 - [ ] Switch avatars and covers to `next/image` with `remotePatterns` for the hosted Supabase and the Cover Art Archive; avatar cleanup job for orphaned files (see `docs/decisions.md`, 2026-11-20)
 - [ ] Page metadata: a real description, social preview image, `robots.txt` and sitemap
 - [ ] Validation and QA with two accounts (one public, one private)
+- [ ] Hosted security checks: Supabase Security Advisor, Auth rate limits, leaked-password protection, backups, Dependabot alerts (`docs/security.md`)
 
 ## Phase 5: Polish & launch (in progress)
 
