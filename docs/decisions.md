@@ -2,6 +2,12 @@
 
 Open and settled decisions that aren't in `docs/prd.md`. Newest first.
 
+## 2026-12-21: Security headers
+
+- **CSP without nonces.** The app uses Partial Prerendering (`cacheComponents`), and Next's CSP guide says nonce-based CSP is incompatible with it (it would force every page to render per request). So the policy follows the guide's "Without Nonces" setup and allows inline scripts. Next's experimental Subresource Integrity is the way to drop `'unsafe-inline'` later, if it becomes stable.
+- **Built from `NEXT_PUBLIC_SUPABASE_URL`** (its origin only), so the same code works locally and hosted. `upgrade-insecure-requests` only when that URL is HTTPS, since locally Supabase is plain HTTP.
+- **HSTS without `preload`** until the domain is final; preloading is hard to undo.
+
 ## 2026-12-21: Deployment readiness
 
 - **Checklist:** `docs/progress.md`, "Deployment readiness", replaces the old "Before launch" list.

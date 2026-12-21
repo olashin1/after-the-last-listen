@@ -30,7 +30,7 @@ Changing `/u/bob/diary` to another username, or `/album/123` to another ID.
 - ✅ **SQL injection:** no SQL is built from strings in the app. Queries go through Supabase's parameterized API and RPC, and the Postgres functions use parameters, not dynamic `EXECUTE`.
 - ✅ **Cross-site scripting (XSS):** React escapes all text, including reviews, bios and album titles from MusicBrainz. The code has no `dangerouslySetInnerHTML`, `innerHTML` or `eval`.
 - ✅ **No shell commands** run with user input. The worker's `tar` calls only see dump files, never user input.
-- ⚠️ **Content Security Policy:** not set (see section 6). A CSP is the safety net if an XSS bug ever slips in.
+- ✅ **Content Security Policy** as a safety net if an XSS bug ever slips in (see section 6).
 
 ## 4. Input validation and limits
 
@@ -61,13 +61,20 @@ Changing `/u/bob/diary` to another username, or `/album/123` to another ID.
 
 ## 6. Security headers
 
-- ❌ **None are set.** Add them in `next.config.ts` (`headers()`):
-  - `Content-Security-Policy`: scripts from self; images from self, the Supabase project and the Cover Art Archive hosts; `frame-ancestors 'none'`
-  - `Strict-Transport-Security` (HTTPS only; many hosts add it)
-  - `X-Content-Type-Options: nosniff`
-  - `Referrer-Policy: strict-origin-when-cross-origin`
-  - `Permissions-Policy` (camera, microphone, geolocation off)
-  - Without `frame-ancestors` (or `X-Frame-Options`), another site can show the app in a hidden frame and trick users into clicking (clickjacking).
+- ✅ **Set on every response** (2026-12-21) by `apps/web/lib/security-headers.ts`, wired in `next.config.ts` and unit-tested:
+  - `Content-Security-Policy`:
+    - scripts and styles only from the site itself
+    - images from the site, the Supabase project and the Cover Art Archive (`coverartarchive.org`, which redirects to `archive.org` servers)
+    - network requests only to the site and Supabase
+    - no plugins (`object-src 'none'`); forms and `<base>` only to the site itself
+    - `frame-ancestors 'none'`, so no other site can show the app in a frame
+    - `upgrade-insecure-requests` when Supabase is on HTTPS
+  - `X-Frame-Options: DENY` (older browsers), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`
+  - `Permissions-Policy` turning off camera, microphone, location, payment and USB
+  - `Strict-Transport-Security` (two years; add `preload` once the domain is final)
+  - The `X-Powered-By: Next.js` header is turned off.
+- ⚠️ **Inline scripts are allowed** (`'unsafe-inline'`). The app uses Partial Prerendering, and Next's CSP guide says nonces don't work with it. The CSP still stops scripts loaded from other sites; React escaping remains the main defence against XSS. Next's experimental Subresource Integrity (hash-based CSP) could remove `'unsafe-inline'` later.
+- ⚠️ **Not yet checked with real covers or a hosted Supabase.** Cover images couldn't load in the test environment, so the archive.org redirect hosts haven't been seen working. After the first deploy, open an album page and the avatar upload with the browser console open and look for "Content Security Policy" errors.
 - ✅ **CSRF:** Next.js server actions only accept POSTs and check that `Origin` matches the host. If the app ends up behind a proxy that changes the host, set `serverActions.allowedOrigins`.
 
 ## 7. Abuse and rate limiting
@@ -107,7 +114,7 @@ Changing `/u/bob/diary` to another username, or `/album/123` to another ID.
 
 ## Open items (in order)
 
-1. Security headers, including a CSP (§6)
+1. ~~Security headers, including a CSP (§6)~~ done 2026-12-21; check the CSP after the first deploy
 2. Rate limiting for the live search, then other writes (§7)
 3. Account deletion (§10) and the privacy policy
 4. Hosted Supabase: the Security Advisor, Auth settings and rate limits, leaked-password protection, backups (§1, §5, §8)

@@ -90,7 +90,7 @@ Everything that must be true before the first public deploy. The order is the su
 - [ ] Confirm the Cover Art Archive terms and attribution wording (see `docs/decisions.md`)
 - [ ] Privacy policy page (emails, reviews and avatars are stored); terms of use recommended
 - [ ] Profile and album pages show the 404 page when the database query fails (a failed lookup is treated as "not found"); they should show the error page instead
-- [ ] Security headers, including a Content Security Policy (`docs/security.md` §6)
+- [x] Security headers, including a Content Security Policy (`lib/security-headers.ts`, `docs/security.md` §6; 2026-12-21). After the first deploy, check album pages and avatar upload for CSP errors in the browser console
 - [ ] Rate limit the live MusicBrainz search per IP and user (`docs/security.md` §7)
 - [ ] Account deletion (`docs/security.md` §10)
 
